@@ -1,0 +1,11 @@
+{
+  "name": "@community/self-smoke",
+  "version": "1.0.0",
+  "description": "Valid card fixture for drwn-validate-action self-smoke.",
+  "license": "Apache-2.0",
+  "skills": {
+    "include": ["sample-skill"]
+  },
+  "stability": "experimental",
+  "lastValidatedWith": "0.1.0"
+}

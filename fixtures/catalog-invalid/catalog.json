@@ -1,0 +1,10 @@
+{
+  "catalogVersion": 2,
+  "scope": "community",
+  "cards": [
+    {
+      "name": "Invalid Name",
+      "url": "https://example.com/not-a-github-card"
+    }
+  ]
+}

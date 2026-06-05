@@ -1,0 +1,7 @@
+{
+  "name": "Invalid Name",
+  "version": "not-semver",
+  "skills": {
+    "exclude": ["not-allowed"]
+  }
+}

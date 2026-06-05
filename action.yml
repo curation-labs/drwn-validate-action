@@ -1,0 +1,79 @@
+name: DRWN Validate
+description: Validate a Darwinian Harness card.json or catalog.json using the drwn CLI.
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  mode:
+    description: 'Validation mode: "card" or "catalog".'
+    required: true
+  path:
+    description: "Path to the card directory or catalog.json file."
+    required: false
+    default: "."
+  drwn-version:
+    description: "Pinned darwinian-harness package version to install."
+    required: true
+  package-name:
+    description: "npm package that provides the drwn executable."
+    required: false
+    default: "darwinian-harness"
+  deep:
+    description: 'For catalog mode only: run deep validation by resolving each card repo. Use "true" or "false".'
+    required: false
+    default: "false"
+  github-token:
+    description: "Optional GitHub token for deep catalog validation against GitHub-hosted card repos."
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: latest
+
+    - name: Install drwn
+      shell: bash
+      run: |
+        set -euo pipefail
+        bun install -g "${{ inputs.package-name }}@${{ inputs.drwn-version }}"
+        drwn --version || true
+
+    - name: Validate
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        TARGET_PATH: ${{ inputs.path }}
+        DEEP: ${{ inputs.deep }}
+        CATALOG_GITHUB_TOKEN: ${{ inputs.github-token }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+      run: |
+        set -euo pipefail
+
+        case "$MODE" in
+          card)
+            drwn card validate "file:$TARGET_PATH" --json
+            ;;
+          catalog)
+            case "$DEEP" in
+              true)
+                drwn catalog validate "$TARGET_PATH" --deep --json
+                ;;
+              false)
+                drwn catalog validate "$TARGET_PATH" --json
+                ;;
+              *)
+                echo "Invalid deep value: $DEEP (must be 'true' or 'false')" >&2
+                exit 1
+                ;;
+            esac
+            ;;
+          *)
+            echo "Invalid mode: $MODE (must be 'card' or 'catalog')" >&2
+            exit 1
+            ;;
+        esac

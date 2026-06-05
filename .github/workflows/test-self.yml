@@ -1,0 +1,77 @@
+name: Self Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      drwn-version:
+        description: "Published darwinian-harness version to test."
+        required: true
+        type: string
+      package-name:
+        description: "Package that provides the drwn executable."
+        required: false
+        default: "darwinian-harness"
+        type: string
+
+jobs:
+  catalog:
+    name: Catalog Mode
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Valid catalog succeeds
+        uses: ./
+        with:
+          mode: catalog
+          path: fixtures/catalog-valid/catalog.json
+          package-name: ${{ inputs.package-name }}
+          drwn-version: ${{ inputs.drwn-version }}
+
+      - name: Invalid catalog fails
+        id: invalid_catalog
+        continue-on-error: true
+        uses: ./
+        with:
+          mode: catalog
+          path: fixtures/catalog-invalid/catalog.json
+          package-name: ${{ inputs.package-name }}
+          drwn-version: ${{ inputs.drwn-version }}
+
+      - name: Assert invalid catalog failed
+        if: ${{ steps.invalid_catalog.outcome != 'failure' }}
+        shell: bash
+        run: |
+          echo "Invalid catalog unexpectedly passed" >&2
+          exit 1
+
+  card:
+    name: Card Mode
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Valid card succeeds
+        uses: ./
+        with:
+          mode: card
+          path: fixtures/card-valid
+          package-name: ${{ inputs.package-name }}
+          drwn-version: ${{ inputs.drwn-version }}
+
+      - name: Invalid card fails
+        id: invalid_card
+        continue-on-error: true
+        uses: ./
+        with:
+          mode: card
+          path: fixtures/card-invalid
+          package-name: ${{ inputs.package-name }}
+          drwn-version: ${{ inputs.drwn-version }}
+
+      - name: Assert invalid card failed
+        if: ${{ steps.invalid_card.outcome != 'failure' }}
+        shell: bash
+        run: |
+          echo "Invalid card unexpectedly passed" >&2
+          exit 1
